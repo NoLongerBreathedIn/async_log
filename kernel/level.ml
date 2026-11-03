@@ -18,8 +18,7 @@ module Stable = struct
     ;;
 
     let compare_by_severity a b = [%compare: int] (severity a) (severity b)
-
-    [%%template let compare a b = compare_by_severity a b [@@mode m = (global, local)]]
+    let compare a b = compare_by_severity a b
 
     let%expect_test "bin_digest" =
       print_endline [%bin_digest: t];
@@ -33,7 +32,7 @@ module Stable = struct
       | `Info
       | `Error
       ]
-    [@@deriving bin_io, compare ~localize, sexp, stable_witness]
+    [@@deriving bin_io, compare, sexp, stable_witness]
 
     let%expect_test "bin_digest Level.V1" =
       print_endline [%bin_digest: t];
@@ -56,10 +55,9 @@ module T = struct
     | `Warn
     | `Error
     ]
-  [@@deriving bin_io, enumerate, equal ~localize, globalize, sexp, sexp_grammar]
+  [@@deriving bin_io, enumerate, equal, globalize, sexp, sexp_grammar]
 
-  [%%template
-    let compare a b = Stable.V2.compare_by_severity a b [@@mode m = (global, local)]]
+  let compare a b = Stable.V2.compare_by_severity a b
 
   let to_string = function
     | `Debug -> "Debug"
@@ -82,10 +80,7 @@ open! Import
 include T
 
 let arg =
-  Command.Arg_type.enumerated
-    ~list_values_in_help:true
-    ~case_sensitive:false
-    (module T : Command.Enumerable_stringable with type t = t)
+  Command.Arg_type.enumerated ~list_values_in_help:true ~case_sensitive:false (module T)
 ;;
 
 (* Ordering of log levels in terms of verbosity. *)

@@ -26,6 +26,13 @@ val get_time_source : t -> Synchronous_time_source.t
 val set_time_source : t -> [> read ] Synchronous_time_source.T1.t -> unit
 val has_transform : t -> bool
 
+val with_tags
+  :  t
+  -> add:(string * string) list
+  -> remove:string list
+  -> f:(unit -> 'a)
+  -> 'a
+
 module Transform : sig
   type log := t
   type t
@@ -40,8 +47,6 @@ module Transform : sig
 end
 
 val clear_transforms : t -> unit
-val set_transform : t -> (Message_event.t -> Message_event.t option) option -> unit
-val get_transform : t -> (Message_event.t -> Message_event.t option) option
 val get_on_error : t -> On_error.t
 val set_on_error : t -> On_error.t -> unit
 val close : t -> unit Deferred.t
